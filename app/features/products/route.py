@@ -88,3 +88,28 @@ def delete_product(product_id: int):
 
     except ValueError as error:
         return {"error": str(error)}, 404
+    
+@products_bp.post("/<int:product_id>/image")
+@jwt_required()
+def upload_product_image(product_id: int):
+    try:
+        user_id = int(get_jwt_identity())
+
+        if "image" not in request.files:
+            return {"error": "La imagen es requerida."}, 400
+
+        image_file = request.files["image"]
+
+        product = product_service.upload_product_image(
+            product_id=product_id,
+            image_file=image_file,
+            user_id=user_id
+        )
+
+        return {
+            "message": "Imagen subida correctamente.",
+            "product": product_service.serialize_product(product),
+        }, 200
+
+    except ValueError as error:
+        return {"error": str(error)}, 400

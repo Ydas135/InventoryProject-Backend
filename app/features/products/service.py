@@ -1,6 +1,7 @@
 from app.features.categories.repository import category_repository
 from app.features.products.model import Product
 from app.features.products.repository import product_repository
+from app.integrations.cloudinary.service import cloudinary_service
 
 
 class ProductService:
@@ -92,6 +93,21 @@ class ProductService:
             "created_at": product.created_at.isoformat() if product.created_at else None,
             "updated_at": product.updated_at.isoformat() if product.updated_at else None,
         }
+        
+    def upload_product_image(self, product_id: int, image_file, user_id: int) -> Product:
+        product = self.get_product(product_id, user_id)
+
+        uploaded_image = cloudinary_service.upload_image(
+            image_file=image_file,
+            folder=f"inventory/users/{user_id}/products"
+        )
+
+        product.image_url = uploaded_image["image_url"]
+        product.image_public_id = uploaded_image["image_public_id"]
+
+        product_repository.commit()
+
+        return product
 
 
 product_service = ProductService()
